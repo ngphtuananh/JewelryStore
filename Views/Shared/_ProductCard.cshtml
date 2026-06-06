@@ -1,0 +1,63 @@
+﻿@model JewelryStore.Models.Product
+@{
+    var isAdmin = Context.Session.GetString("UserRole") == "Admin";
+}
+
+<div class="product-card" data-aos="fade-up">
+    <div class="product-img-wrapper">
+        <a asp-controller="Product" asp-action="Detail" asp-route-id="@Model.Id">
+            <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid">
+        </a>
+        <div class="product-badge">
+            @if (Model.StockQuantity > 0)
+            {
+                <span class="badge bg-success">Còn hàng</span>
+            }
+            else
+            {
+                <span class="badge bg-secondary">Hết hàng</span>
+            }
+        </div>
+    </div>
+    <div class="product-info">
+        <p class="product-category">@Model.Category?.Name</p>
+        <h5 class="product-title">
+            <a asp-controller="Product" asp-action="Detail" asp-route-id="@Model.Id">@Model.Name</a>
+        </h5>
+        <p class="product-price">@Model.Price.ToString("N0") đ</p>
+        <p class="product-stock">Còn lại: @Model.StockQuantity</p>
+
+        @if (isAdmin)
+        {
+            <div class="product-admin-buttons">
+                <a asp-controller="Admin" asp-action="EditProduct" asp-route-id="@Model.Id" class="btn btn-sm btn-edit">
+                    <i class="fas fa-edit"></i> Sửa
+                </a>
+                <a asp-controller="Admin" asp-action="DeleteProduct" asp-route-id="@Model.Id" class="btn btn-sm btn-delete"
+                   onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')">
+                    <i class="fas fa-trash"></i> Xóa
+                </a>
+            </div>
+        }
+        else
+        {
+            @if (Model.StockQuantity > 0)
+            {
+                <form method="post" action="@Url.Action("AddToCart", "Cart")">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="hidden" name="name" value="@Model.Name" />
+                    <input type="hidden" name="price" value="@Model.Price" />
+                    <input type="hidden" name="image" value="@Model.ImageUrl" />
+                    <input type="hidden" name="stockQty" value="@Model.StockQuantity" />
+                    <button type="submit" class="btn btn-add-cart">
+                        <i class="fas fa-shopping-bag me-2"></i> Thêm vào giỏ
+                    </button>
+                </form>
+            }
+            else
+            {
+                <button class="btn btn-add-cart" disabled>Hết hàng</button>
+            }
+        }
+    </div>
+</div>

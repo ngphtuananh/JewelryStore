@@ -1,0 +1,65 @@
+﻿@model IEnumerable<JewelryStore.Models.Product>
+@{
+    ViewData["Title"] = "Bộ sưu tập";
+    var currentCategory = ViewBag.CurrentCategory ?? "All";
+    var isAdmin = Context.Session.GetString("UserRole") == "Admin";
+}
+
+<section class="page-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h1 data-aos="fade-up">BỘ SƯU TẬP</h1>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="products-list-section py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-3">
+                <div class="filters-sidebar" data-aos="fade-right">
+                    <h4 class="mb-4">Danh mục</h4>
+                    <ul class="filter-list list-unstyled">
+                        <li class="@(currentCategory == "All" ? "active" : "")">
+                            <a asp-controller="Product" asp-action="Index" asp-route-category="All">Tất cả</a>
+                        </li>
+                        <li class="@(currentCategory == "Nhẫn" ? "active" : "")">
+                            <a asp-controller="Product" asp-action="Index" asp-route-category="Nhẫn">Nhẫn</a>
+                        </li>
+                        <li class="@(currentCategory == "Vòng tay" ? "active" : "")">
+                            <a asp-controller="Product" asp-action="Index" asp-route-category="Vòng tay">Vòng tay</a>
+                        </li>
+                        <li class="@(currentCategory == "Dây chuyền" ? "active" : "")">
+                            <a asp-controller="Product" asp-action="Index" asp-route-category="Dây chuyền">Dây chuyền</a>
+                        </li>
+                        <li class="@(currentCategory == "Bông tai" ? "active" : "")">
+                            <a asp-controller="Product" asp-action="Index" asp-route-category="Bông tai">Bông tai</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-9">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <p class="mb-0 text-muted">Hiển thị @Model.Count() sản phẩm</p>
+
+                    @if (isAdmin)
+                    {
+                        <a asp-controller="Admin" asp-action="AddProduct" class="btn btn-success">
+                            <i class="fas fa-plus me-2"></i> Thêm sản phẩm
+                        </a>
+                    }
+                </div>
+                <div class="row">
+                    @foreach (var product in Model)
+                    {
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            @await Html.PartialAsync("_ProductCard", product)
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

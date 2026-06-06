@@ -1,0 +1,48 @@
+﻿@model JewelryStore.Models.Product
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<section class="page-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h1>CHI TIẾT SẢN PHẨM</h1>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="product-detail-section py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6 mb-4" data-aos="fade-right">
+                <div class="product-main-image">
+                    <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid">
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4" data-aos="fade-left">
+                <span class="product-category">@Model.Category?.Name</span>
+                <h1 class="product-name">@Model.Name</h1>
+                <div class="product-price-detail">
+                    <span class="current-price">@Model.Price.ToString("N0") đ</span>
+                </div>
+                <p class="product-description">@Model.Description</p>
+                <div class="product-meta">
+                    <div class="meta-item">
+                        <span class="meta-label">Tình trạng:</span>
+                        <span class="meta-value @(Model.StockQuantity > 0 ? "text-success" : "text-danger")">
+                            @(Model.StockQuantity > 0 ? "Còn hàng" : "Hết hàng")
+                        </span>
+                    </div>
+                </div>
+                @if (Model.StockQuantity > 0)
+                {
+                    <a asp-controller="Cart" asp-action="AddToCart" asp-route-productId="@Model.Id" asp-route-name="@Model.Name" asp-route-price="@Model.Price" asp-route-image="@Model.ImageUrl" class="btn btn-add-to-cart">
+                        <i class="fas fa-shopping-bag me-2"></i> Thêm vào giỏ
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</section>

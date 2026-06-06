@@ -1,0 +1,82 @@
+﻿@model IEnumerable<JewelryStore.Models.CartItem>
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    var total = ViewBag.Total as decimal? ?? 0;
+
+    // Debug - hiển thị thông tin
+    var itemCount = Model.Count();
+    var debugText = "Số sản phẩm: " + itemCount;
+}
+
+<section class="page-header">
+    <div class="container">
+        <h1>GIỎ HÀNG</h1>
+        <!-- DEBUG: Hiển thị số lượng -->
+        <p style="background: yellow; padding: 10px;">@debugText</p>
+    </div>
+</section>
+
+<section class="cart-section py-5">
+    <div class="container">
+        @if (itemCount > 0)
+        {
+            <div class="row">
+                <div class="col-lg-8">
+                    <table class="table cart-table">
+                        <thead>
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th>Giá</th>
+                                <th>Số lượng</th>
+                                <th>Tổng</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="cart-product-info">
+                                            <img src="@item.ProductImage" class="cart-product-img">
+                                            <span>@item.ProductName</span>
+                                        </div>
+                                    </td>
+                                    <td>@item.ProductPrice.ToString("N0") đ</td>
+                                    <td>
+                                        <div class="quantity-input">
+                                            <a asp-controller="Cart" asp-action="UpdateQuantity" asp-route-productId="@item.ProductId" asp-route-quantity="@(item.Quantity - 1)" class="qty-btn">-</a>
+                                            <span class="qty-value">@item.Quantity</span>
+                                            <a asp-controller="Cart" asp-action="UpdateQuantity" asp-route-productId="@item.ProductId" asp-route-quantity="@(item.Quantity + 1)" class="qty-btn">+</a>
+                                        </div>
+                                    </td>
+                                    <td>@item.TotalPrice.ToString("N0") đ</td>
+                                    <td><a asp-controller="Cart" asp-action="Remove" asp-route-productId="@item.ProductId" class="btn-remove"><i class="fas fa-times"></i></a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="col-lg-4">
+                    <div class="cart-summary">
+                        <h4 class="summary-title">Tổng tiền</h4>
+                        <div class="summary-row"><span>Tạm tính</span><span>@total.ToString("N0") đ</span></div>
+                        <div class="summary-row"><span>Vận chuyển</span><span>Miễn phí</span></div>
+                        <hr>
+                        <div class="summary-row total"><span>Tổng cộng</span><span>@total.ToString("N0") đ</span></div>
+                        <a href="#" class="btn btn-checkout w-100">Thanh toán</a>
+                        <a asp-controller="Product" asp-action="Index" class="d-block text-center mt-3">Tiếp tục mua hàng</a>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="empty-cart text-center py-5">
+                <i class="fas fa-shopping-bag fa-4x text-muted mb-4"></i>
+                <h3>Giỏ hàng trống</h3>
+                <a asp-controller="Product" asp-action="Index" class="btn btn-primary mt-3">Xem sản phẩm</a>
+            </div>
+        }
+    </div>
+</section>
