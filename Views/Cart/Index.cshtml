@@ -3,9 +3,7 @@
     ViewData["Title"] = "Giỏ hàng";
     var total = ViewBag.Total as decimal? ?? 0;
 
-    // Debug - hiển thị thông tin
     var itemCount = Model.Count();
-    var debugText = "Số sản phẩm: " + itemCount;
 }
 
 @if (TempData["CartError"] != null)
@@ -16,8 +14,6 @@
 <section class="page-header">
     <div class="container">
         <h1>GIỎ HÀNG</h1>
-        <!-- DEBUG: Hiển thị số lượng -->
-        <p style="background: yellow; padding: 10px;">@debugText</p>
     </div>
 </section>
 

@@ -28,17 +28,23 @@
 
 ## Cấu hình database
 
-Trên máy hiện tại, `appsettings.json` dùng SQL Server Express instance `SQLEXPRESS08`:
+`appsettings.json` dùng tên instance SQL Express phổ biến `SQLEXPRESS`:
 
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Server=localhost\\SQLEXPRESS08;Database=JewelryStoreDB;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True"
+    "DefaultConnection": "Server=localhost\\SQLEXPRESS;Database=JewelryStoreDB;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True"
   }
 }
 ```
 
 Nếu máy khác dùng default instance, đổi thành `Server=localhost`. Nếu dùng SQL Express instance khác, đổi thành `Server=localhost\\<tên-instance>`. Nếu dùng LocalDB, đổi thành `Server=(localdb)\\MSSQLLocalDB`.
+
+Trên máy hiện tại dùng instance `SQLEXPRESS08`, nên override bằng user secrets:
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost\\SQLEXPRESS08;Database=JewelryStoreDB;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True"
+```
 
 Không commit connection string có mật khẩu hoặc thông tin nhạy cảm. Với SQL Server có mật khẩu, nên lưu connection string bằng user secrets hoặc biến môi trường:
 
