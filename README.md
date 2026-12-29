@@ -12,14 +12,13 @@
 
 ## Ảnh chụp màn hình
 
-Sau khi SQL Server sẵn sàng và ứng dụng chạy bằng profile `https`, chụp các màn hình trang chủ, danh sách sản phẩm, giỏ hàng và quản trị sản phẩm. Đặt ảnh vào `docs/screenshots/`, sau đó thêm vào README:
-
-```markdown
 ![Trang chủ](docs/screenshots/home.png)
+
 ![Danh sách sản phẩm](docs/screenshots/products.png)
+
 ![Giỏ hàng](docs/screenshots/cart.png)
+
 ![Quản trị sản phẩm](docs/screenshots/admin.png)
-```
 
 ## Yêu cầu
 
@@ -29,15 +28,17 @@ Sau khi SQL Server sẵn sàng và ứng dụng chạy bằng profile `https`, c
 
 ## Cấu hình database
 
-`appsettings.json` dùng `Server=localhost` để không phụ thuộc tên máy. Nếu SQL Server của bạn dùng instance khác, sửa connection string:
+Trên máy hiện tại, `appsettings.json` dùng SQL Server Express instance `SQLEXPRESS08`:
 
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Server=localhost;Database=JewelryStoreDB;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True"
+    "DefaultConnection": "Server=localhost\\SQLEXPRESS08;Database=JewelryStoreDB;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True"
   }
 }
 ```
+
+Nếu máy khác dùng default instance, đổi thành `Server=localhost`. Nếu dùng SQL Express instance khác, đổi thành `Server=localhost\\<tên-instance>`. Nếu dùng LocalDB, đổi thành `Server=(localdb)\\MSSQLLocalDB`.
 
 Không commit connection string có mật khẩu hoặc thông tin nhạy cảm. Với SQL Server có mật khẩu, nên lưu connection string bằng user secrets hoặc biến môi trường:
 
