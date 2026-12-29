@@ -37,11 +37,12 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Mật khẩu *</label>
-                            <input type="password" name="password" class="form-control" required>
+                            <input type="password" name="password" class="form-control" minlength="12" required>
+                            <div class="form-text">Tối thiểu 12 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.</div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Xác nhận mật khẩu *</label>
-                            <input type="password" name="confirmPassword" class="form-control" required>
+                            <input type="password" name="confirmPassword" class="form-control" minlength="12" required>
                         </div>
                         <div class="mb-3 form-check">
                             <input type="checkbox" class="form-check-input" id="terms" required>

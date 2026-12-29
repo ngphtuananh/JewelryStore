@@ -144,54 +144,6 @@
         AOS.init({ duration: 800, once: true, offset: 100 });
     </script>
 
-    <!-- Hàm hiển thị thông báo - THÊM MỚI -->
-    <script>
-        function showToastMessage(message) {
-            var container = document.getElementById('toast-container');
-            if (!container) {
-                container = document.createElement('div');
-                container.id = 'toast-container';
-                container.style.cssText = 'position: fixed; top: 100px; right: 20px; z-index: 9999;';
-                document.body.appendChild(container);
-            }
-
-            var toast = document.createElement('div');
-            toast.className = 'toast-message';
-            toast.textContent = message;
-            toast.style.cssText = 'background: #28a745; color: white; padding: 15px 25px; border-radius: 5px; margin-bottom: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); animation: slideIn 0.3s ease; min-width: 250px;';
-            container.appendChild(toast);
-
-            setTimeout(function() {
-                toast.style.opacity = '0';
-                setTimeout(function() { toast.remove(); }, 300);
-            }, 3000);
-        }
-    </script>
-
-     <!-- Hàm hiển thị thông báo -->
-    <script>
-        function showToastMessage(message) {
-            var container = document.getElementById('toast-container');
-            if (!container) {
-                container = document.createElement('div');
-                container.id = 'toast-container';
-                container.style.cssText = 'position: fixed; top: 100px; right: 20px; z-index: 9999;';
-                document.body.appendChild(container);
-            }
-
-            var toast = document.createElement('div');
-            toast.className = 'toast-message';
-            toast.textContent = message;
-            toast.style.cssText = 'background: #28a745; color: white; padding: 15px 25px; border-radius: 5px; margin-bottom: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); animation: slideInToast 0.3s ease; min-width: 250px;';
-            container.appendChild(toast);
-
-            setTimeout(function() {
-                toast.style.opacity = '0';
-                setTimeout(function() { toast.remove(); }, 300);
-            }, 3000);
-        }
-    </script>
-
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

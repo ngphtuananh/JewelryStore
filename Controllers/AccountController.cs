@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Caching.Memory;
 using JewelryStore.Data;
 using JewelryStore.Models;
 using System.Security.Cryptography;
@@ -11,11 +12,16 @@ namespace JewelryStore.Controllers
     {
         private readonly AppDbContext _context;
         private readonly IPasswordHasher<User> _passwordHasher;
+        private readonly IMemoryCache _memoryCache;
 
-        public AccountController(AppDbContext context, IPasswordHasher<User> passwordHasher)
+        public AccountController(
+            AppDbContext context,
+            IPasswordHasher<User> passwordHasher,
+            IMemoryCache memoryCache)
         {
             _context = context;
             _passwordHasher = passwordHasher;
+            _memoryCache = memoryCache;
         }
 
         public IActionResult Login() => View();
@@ -28,6 +34,19 @@ namespace JewelryStore.Controllers
             {
                 ViewBag.Error = "Vui lòng nhập đầy đủ thông tin";
                 return View();
+            }
+
+            var attemptKey = GetLoginAttemptKey(username);
+            if (_memoryCache.TryGetValue(attemptKey, out LoginAttemptState? state)
+                && state != null
+                && state.LockedUntil > DateTimeOffset.UtcNow)
+            {
+                ViewBag.Error = "Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.";
+                return View();
+            }
+            if (state != null && state.LockedUntil <= DateTimeOffset.UtcNow)
+            {
+                _memoryCache.Remove(attemptKey);
             }
 
             var user = _context.Users.FirstOrDefault(u => u.Username == username && u.IsActive);
@@ -45,9 +64,11 @@ namespace JewelryStore.Controllers
                 HttpContext.Session.SetString("UserRole", string.IsNullOrEmpty(user.Role) ? "Customer" : user.Role);
                 HttpContext.Session.SetString("FullName", string.IsNullOrEmpty(user.FullName) ? username : user.FullName);
                 HttpContext.Session.SetString("IsLoggedIn", "true");
+                _memoryCache.Remove(attemptKey);
                 return RedirectToAction("Index", "Home");
             }
 
+            RecordFailedLogin(attemptKey);
             ViewBag.Error = "Tên đăng nhập hoặc mật khẩu không đúng";
             return View();
         }
@@ -70,6 +91,12 @@ namespace JewelryStore.Controllers
             if (password != confirmPassword)
             {
                 ViewBag.Error = "Mật khẩu xác nhận không khớp";
+                return View();
+            }
+
+            if (!IsStrongPassword(password))
+            {
+                ViewBag.Error = "Mật khẩu phải có ít nhất 12 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.";
                 return View();
             }
 
@@ -126,6 +153,41 @@ namespace JewelryStore.Controllers
         private static bool IsLegacyMd5(string password)
         {
             return password.Length == 32 && password.All(Uri.IsHexDigit);
+        }
+
+        private string GetLoginAttemptKey(string username)
+        {
+            var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            return $"login:{username.ToLowerInvariant()}:{ip}";
+        }
+
+        private void RecordFailedLogin(string attemptKey)
+        {
+            _memoryCache.TryGetValue(attemptKey, out LoginAttemptState? state);
+            state ??= new LoginAttemptState();
+            state.FailedAttempts++;
+
+            if (state.FailedAttempts >= 5)
+            {
+                state.LockedUntil = DateTimeOffset.UtcNow.AddMinutes(15);
+            }
+
+            _memoryCache.Set(attemptKey, state, TimeSpan.FromMinutes(20));
+        }
+
+        private static bool IsStrongPassword(string password)
+        {
+            return password.Length >= 12
+                && password.Any(char.IsUpper)
+                && password.Any(char.IsLower)
+                && password.Any(char.IsDigit)
+                && password.Any(c => !char.IsLetterOrDigit(c));
+        }
+
+        private sealed class LoginAttemptState
+        {
+            public int FailedAttempts { get; set; }
+            public DateTimeOffset LockedUntil { get; set; }
         }
 
         private static string HashLegacyMd5(string password)
