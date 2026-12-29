@@ -2,6 +2,25 @@
 
 Ứng dụng cửa hàng trang sức ASP.NET Core MVC, target .NET 10.
 
+## Chức năng
+
+- Xem danh sách và chi tiết sản phẩm theo danh mục.
+- Thêm sản phẩm vào giỏ, cập nhật số lượng và xóa khỏi giỏ.
+- Đăng ký, đăng nhập, đăng xuất và phân quyền Admin/Customer.
+- Admin thêm, sửa, xóa sản phẩm và quản lý tồn kho.
+- CSRF protection, password hashing, giới hạn đăng nhập sai và HTTPS secure cookies.
+
+## Ảnh chụp màn hình
+
+Sau khi SQL Server sẵn sàng và ứng dụng chạy bằng profile `https`, chụp các màn hình trang chủ, danh sách sản phẩm, giỏ hàng và quản trị sản phẩm. Đặt ảnh vào `docs/screenshots/`, sau đó thêm vào README:
+
+```markdown
+![Trang chủ](docs/screenshots/home.png)
+![Danh sách sản phẩm](docs/screenshots/products.png)
+![Giỏ hàng](docs/screenshots/cart.png)
+![Quản trị sản phẩm](docs/screenshots/admin.png)
+```
+
 ## Yêu cầu
 
 - .NET 10 SDK
@@ -47,13 +66,14 @@ Khi chạy production, đặt `AdminPassword` trong biến môi trường hoặc
 ## Chạy ứng dụng
 
 ```powershell
-cd "C:\Users\Tuan Anh\Downloads\JewelryStore-master\JewelryStore-master"
+git clone https://github.com/ngphtuananh/JewelryStore.git
+cd JewelryStore
 
 dotnet restore .\JewelryStoreNew.csproj
-dotnet run --project .\JewelryStoreNew.csproj
+dotnet run --project .\JewelryStoreNew.csproj --launch-profile https
 ```
 
-Ứng dụng dùng HTTPS redirect. Chạy bằng `dotnet run` sẽ dùng URL HTTPS trong `Properties/launchSettings.json`. Nếu trình duyệt báo chứng chỉ development HTTPS không tin cậy, chạy:
+Lệnh trên dùng profile `https` trong `Properties/launchSettings.json`, mở `https://localhost:7105`. Nếu trình duyệt báo chứng chỉ development HTTPS không tin cậy, chạy:
 
 ```powershell
 dotnet dev-certs https --trust

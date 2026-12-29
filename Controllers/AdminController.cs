@@ -144,7 +144,7 @@ namespace JewelryStore.Controllers
         }
 
         [HttpPost]
-        public IActionResult EditProduct(Product model)
+        public IActionResult EditProduct(int id, ProductInput model)
         {
             if (!IsAdmin())
             {
@@ -154,31 +154,39 @@ namespace JewelryStore.Controllers
             if (string.IsNullOrWhiteSpace(model.Name))
             {
                 TempData["Error"] = "Tên sản phẩm không được để trống.";
-                return RedirectToAction(nameof(EditProduct), new { id = model.Id });
+                return RedirectToAction(nameof(EditProduct), new { id });
             }
 
             if (model.Price < 0)
             {
                 TempData["Error"] = "Giá không được âm.";
-                return RedirectToAction(nameof(EditProduct), new { id = model.Id });
+                return RedirectToAction(nameof(EditProduct), new { id });
             }
 
             if (model.StockQuantity < 0)
             {
                 TempData["Error"] = "Tồn kho không được âm.";
-                return RedirectToAction(nameof(EditProduct), new { id = model.Id });
+                return RedirectToAction(nameof(EditProduct), new { id });
             }
 
-            var product = _context.Products.Find(model.Id);
+            if (!_context.Categories.Any(c => c.Id == model.CategoryId))
+            {
+                TempData["Error"] = "Danh mục không hợp lệ.";
+                return RedirectToAction(nameof(EditProduct), new { id });
+            }
+
+            var product = _context.Products.Find(id);
             if (product == null)
             {
                 return NotFound();
             }
 
-            product.Name = model.Name;
+            product.Name = model.Name.Trim();
             product.Price = model.Price;
             product.Description = model.Description ?? "";
-            product.ImageUrl = model.ImageUrl ?? "";
+            product.ImageUrl = string.IsNullOrWhiteSpace(model.ImageUrl)
+                ? "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=500"
+                : model.ImageUrl.Trim();
             product.CategoryId = model.CategoryId;
             product.StockQuantity = model.StockQuantity;
 
