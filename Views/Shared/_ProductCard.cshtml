@@ -33,22 +33,22 @@
                 <a asp-controller="Admin" asp-action="EditProduct" asp-route-id="@Model.Id" class="btn btn-sm btn-edit">
                     <i class="fas fa-edit"></i> Sửa
                 </a>
-                <a asp-controller="Admin" asp-action="DeleteProduct" asp-route-id="@Model.Id" class="btn btn-sm btn-delete"
-                   onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')">
-                    <i class="fas fa-trash"></i> Xóa
-                </a>
+                <form asp-controller="Admin" asp-action="DeleteProduct" method="post"
+                      onsubmit="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-sm btn-delete">
+                        <i class="fas fa-trash"></i> Xóa
+                    </button>
+                </form>
             </div>
         }
         else
         {
             @if (Model.StockQuantity > 0)
             {
-                <form method="post" action="@Url.Action("AddToCart", "Cart")">
+                <form method="post" action="@Url.Action("AddToCart", "Cart")" data-cart-add>
                     <input type="hidden" name="productId" value="@Model.Id" />
-                    <input type="hidden" name="name" value="@Model.Name" />
-                    <input type="hidden" name="price" value="@Model.Price" />
-                    <input type="hidden" name="image" value="@Model.ImageUrl" />
-                    <input type="hidden" name="stockQty" value="@Model.StockQuantity" />
+                    @Html.AntiForgeryToken()
                     <button type="submit" class="btn btn-add-cart">
                         <i class="fas fa-shopping-bag me-2"></i> Thêm vào giỏ
                     </button>

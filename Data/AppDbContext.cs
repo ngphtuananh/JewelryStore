@@ -19,20 +19,6 @@ namespace JewelryStore.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<User>().HasData(
-                new User
-                {
-                    Id = 1,
-                    Username = "admin",
-                    Password = "202cb962ac59075b964b07152d234b70",
-                    Email = "admin@luxury.com",
-                    FullName = "Quản trị viên",
-                    Role = "Admin",
-                    CreatedDate = new DateTime(2024, 1, 1),
-                    IsActive = true
-                }
-            );
-
             modelBuilder.Entity<Category>().HasData(
                 new Category { Id = 1, Name = "Nhẫn", Description = "Nhẫn kim cương, vàng, bạc" },
                 new Category { Id = 2, Name = "Vòng tay", Description = "Vòng tay, lắc tay" },

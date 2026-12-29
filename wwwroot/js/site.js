@@ -18,7 +18,7 @@ function showToast(message, type) {
 }
 
 // Xử lý thêm vào giỏ hàng
-$(document).on('submit', 'form[action*="AddToCart"]', function (e) {
+$(document).on('submit', 'form[data-cart-add]', function (e) {
     e.preventDefault();
 
     var form = $(this);

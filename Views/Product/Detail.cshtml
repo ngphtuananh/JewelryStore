@@ -38,9 +38,13 @@
                 </div>
                 @if (Model.StockQuantity > 0)
                 {
-                    <a asp-controller="Cart" asp-action="AddToCart" asp-route-productId="@Model.Id" asp-route-name="@Model.Name" asp-route-price="@Model.Price" asp-route-image="@Model.ImageUrl" class="btn btn-add-to-cart">
-                        <i class="fas fa-shopping-bag me-2"></i> Thêm vào giỏ
-                    </a>
+                    <form method="post" action="@Url.Action("AddToCart", "Cart")" data-cart-add>
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-add-to-cart">
+                            <i class="fas fa-shopping-bag me-2"></i> Thêm vào giỏ
+                        </button>
+                    </form>
                 }
             </div>
         </div>

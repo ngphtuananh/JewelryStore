@@ -132,6 +132,7 @@ namespace JewelryStore.Controllers
             return RedirectToAction("Index", "Product");
         }
 
+        [HttpPost]
         public IActionResult DeleteProduct(int id)
         {
             if (!IsAdmin())

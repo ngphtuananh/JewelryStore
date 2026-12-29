@@ -8,6 +8,11 @@
     var debugText = "Số sản phẩm: " + itemCount;
 }
 
+@if (TempData["CartError"] != null)
+{
+    <div class="alert alert-danger container mt-3">@TempData["CartError"]</div>
+}
+
 <section class="page-header">
     <div class="container">
         <h1>GIỎ HÀNG</h1>
@@ -45,13 +50,26 @@
                                     <td>@item.ProductPrice.ToString("N0") đ</td>
                                     <td>
                                         <div class="quantity-input">
-                                            <a asp-controller="Cart" asp-action="UpdateQuantity" asp-route-productId="@item.ProductId" asp-route-quantity="@(item.Quantity - 1)" class="qty-btn">-</a>
+                                            <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" class="d-inline">
+                                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                                <input type="hidden" name="quantity" value="@(item.Quantity - 1)" />
+                                                <button type="submit" class="qty-btn">-</button>
+                                            </form>
                                             <span class="qty-value">@item.Quantity</span>
-                                            <a asp-controller="Cart" asp-action="UpdateQuantity" asp-route-productId="@item.ProductId" asp-route-quantity="@(item.Quantity + 1)" class="qty-btn">+</a>
+                                            <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" class="d-inline">
+                                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                                <input type="hidden" name="quantity" value="@(item.Quantity + 1)" />
+                                                <button type="submit" class="qty-btn">+</button>
+                                            </form>
                                         </div>
                                     </td>
                                     <td>@item.TotalPrice.ToString("N0") đ</td>
-                                    <td><a asp-controller="Cart" asp-action="Remove" asp-route-productId="@item.ProductId" class="btn-remove"><i class="fas fa-times"></i></a></td>
+                                    <td>
+                                        <form asp-controller="Cart" asp-action="Remove" method="post">
+                                            <input type="hidden" name="productId" value="@item.ProductId" />
+                                            <button type="submit" class="btn-remove"><i class="fas fa-times"></i></button>
+                                        </form>
+                                    </td>
                                 </tr>
                             }
                         </tbody>

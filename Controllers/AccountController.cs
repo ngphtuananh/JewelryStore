@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Identity;
 using JewelryStore.Data;
 using JewelryStore.Models;
 using System.Security.Cryptography;
@@ -9,10 +10,12 @@ namespace JewelryStore.Controllers
     public class AccountController : Controller
     {
         private readonly AppDbContext _context;
+        private readonly IPasswordHasher<User> _passwordHasher;
 
-        public AccountController(AppDbContext context)
+        public AccountController(AppDbContext context, IPasswordHasher<User> passwordHasher)
         {
             _context = context;
+            _passwordHasher = passwordHasher;
         }
 
         public IActionResult Login() => View();
@@ -27,15 +30,16 @@ namespace JewelryStore.Controllers
                 return View();
             }
 
-            var hashedPassword = HashPassword(password);
+            var user = _context.Users.FirstOrDefault(u => u.Username == username && u.IsActive);
 
-            // Tìm user với điều kiện an toàn
-            var user = _context.Users
-                .Where(u => u.Username == username && u.Password == hashedPassword && u.IsActive == true)
-                .FirstOrDefault();
-
-            if (user != null)
+            if (user != null && VerifyPassword(user, password))
             {
+                if (IsLegacyMd5(user.Password))
+                {
+                    user.Password = _passwordHasher.HashPassword(user, password);
+                    _context.SaveChanges();
+                }
+
                 HttpContext.Session.SetString("UserId", user.Id.ToString());
                 HttpContext.Session.SetString("Username", username);
                 HttpContext.Session.SetString("UserRole", string.IsNullOrEmpty(user.Role) ? "Customer" : user.Role);
@@ -78,7 +82,7 @@ namespace JewelryStore.Controllers
             var newUser = new User
             {
                 Username = username,
-                Password = HashPassword(password),
+                Password = _passwordHasher.HashPassword(new User(), password),
                 Email = email,
                 FullName = string.IsNullOrEmpty(fullName) ? username : fullName,
                 PhoneNumber = string.IsNullOrEmpty(phone) ? "" : phone,
@@ -94,13 +98,37 @@ namespace JewelryStore.Controllers
             return RedirectToAction("Login");
         }
 
+        [HttpPost]
         public IActionResult Logout()
         {
             HttpContext.Session.Clear();
             return RedirectToAction("Index", "Home");
         }
 
-        private string HashPassword(string password)
+        private bool VerifyPassword(User user, string password)
+        {
+            if (IsLegacyMd5(user.Password))
+            {
+                return string.Equals(user.Password, HashLegacyMd5(password), StringComparison.OrdinalIgnoreCase);
+            }
+
+            try
+            {
+                var result = _passwordHasher.VerifyHashedPassword(user, user.Password, password);
+                return result != PasswordVerificationResult.Failed;
+            }
+            catch (FormatException)
+            {
+                return false;
+            }
+        }
+
+        private static bool IsLegacyMd5(string password)
+        {
+            return password.Length == 32 && password.All(Uri.IsHexDigit);
+        }
+
+        private static string HashLegacyMd5(string password)
         {
             using var md5 = MD5.Create();
             var inputBytes = Encoding.UTF8.GetBytes(password);
