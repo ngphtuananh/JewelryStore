@@ -43,7 +43,7 @@ Nếu máy khác dùng default instance, đổi thành `Server=localhost`. Nếu
 Trên máy hiện tại dùng instance `SQLEXPRESS08`, nên override bằng user secrets:
 
 ```powershell
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost\\SQLEXPRESS08;Database=JewelryStoreDB;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True"
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost\SQLEXPRESS08;Database=JewelryStoreDB;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True"
 ```
 
 Không commit connection string có mật khẩu hoặc thông tin nhạy cảm. Với SQL Server có mật khẩu, nên lưu connection string bằng user secrets hoặc biến môi trường:
